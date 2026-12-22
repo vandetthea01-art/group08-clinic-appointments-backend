@@ -1,199 +1,91 @@
+# ClinicEase Backend
 
-# ClinicEase — Backend API
+**Easy Booking, Better Healthcare.**
 
-**Clinic Appointment Booking System | WEP & SNAC Generation 2027 | Web A – Group 08**
+This is the backend of ClinicEase, our clinic appointment booking system.
+Patients can book a doctor online, and clinic staff can manage appointments.
 
-> Easy Booking, Better Healthcare.
+**WEP Generation 2027, Web A, Group 08**
+**Instructor:** HUT Sreypov
 
-## 1. Project Information
+## Our Team
 
-| Item | Details |
-|---|---|
-| Project Name | ClinicEase |
-| Repository | group08-clinic-appointments-backend |
-| Class / Group | Web A – Group 08 |
-| Instructor | HUT Sreypov |
-| Project Type | Backend REST API |
-| Database | PostgreSQL |
-| Status | Development in Progress |
+| Name | Role | Work |
+| --- | --- | --- |
+| Vandet Thea | Team Lead & DevOps Support | Leads the team, plans the API, helps with GitHub and deployment |
+| Sreypin Taing | Back-end & Database | Makes the database and the API |
+| Sreynich San | Front-end UI | Makes the website pages and connects them to the API |
 
-## 2. Project Overview
+## What We Use
 
-ClinicEase is a Clinic Appointment Booking System that helps patients book doctor appointments online.
+- Node.js and Express.js for the server
+- PostgreSQL for the database
+- JWT for login
+- bcrypt to protect passwords
+- Postman to test the API
 
-The backend manages application data, user authentication, doctor information, appointment schedules, and booking operations.
+## What It Can Do
 
-It provides REST APIs that allow the frontend to communicate with the PostgreSQL database.
+- **Patient:** register, log in, see free times, book, change or cancel an appointment
+- **Doctor:** see their appointments, change the status and add notes
+- **Admin:** manage doctors, patients, users, schedules and appointments
 
-## 3. Technologies Used
+Two people cannot book the same doctor at the same time.
+Patients must change or cancel at least 2 hours before the visit.
 
-| Technology | Purpose |
-|---|---|
-| Node.js | JavaScript runtime for backend development |
-| Express.js | Build REST API and server |
-| PostgreSQL | Store and manage application data |
-| SQL | Create and manage database tables |
-| Postman | Test API endpoints |
-| GitHub | Version control and team collaboration |
-| AWS | Backend deployment |
+## How to Run
 
-## 4. Main Backend Modules
+You need Node.js and PostgreSQL on your computer.
 
-### 4.1 Authentication (auth)
-- User registration
-- User login and logout
-- Password hashing
-- User role management
-- Authentication and authorization
-
-### 4.2 Doctors (doctors)
-- Get all doctors
-- Get doctor details
-- Create doctor information
-- Update doctor information
-- Delete doctor information
-
-### 4.3 Availability Slots (slots)
-- View available time slots
-- Create doctor schedules
-- Update available hours
-- Check booked and available slots
-
-### 4.4 Appointments (appointments)
-- Create a new appointment
-- View appointment information
-- Update appointment details
-- Cancel appointments
-- Check appointment status
-- Prevent overlapping bookings
-
-## 5. REST API Methods
-
-| HTTP Method | Purpose |
-|---|---|
-| GET | Retrieve data |
-| POST | Create new data |
-| PUT | Update existing data |
-| DELETE | Delete data |
-
-## 6. Database Structure
-
-Database: PostgreSQL
-
-Planned database tables:
-
-| Table | Description |
-|---|---|
-| users | Store user accounts and roles |
-| patients | Store patient information |
-| doctors | Store doctor information |
-| slots | Store doctor availability |
-| appointments | Store appointment bookings |
-
-Database files:
-
-- `schema.sql` – Create database tables and relationships.
-- `seed.sql` – Insert sample data for testing.
-
-## 7. Planned Folder Structure
-
-```text
-group08-clinic-appointments-backend/
-│
-├── config/
-│   └── db.js
-│
-├── controllers/
-│   ├── authController.js
-│   ├── doctorController.js
-│   ├── slotController.js
-│   └── appointmentController.js
-│
-├── routes/
-│   ├── authRoutes.js
-│   ├── doctorRoutes.js
-│   ├── slotRoutes.js
-│   └── appointmentRoutes.js
-│
-├── middleware/
-│
-├── database/
-│   ├── schema.sql
-│   └── seed.sql
-│
-├── .env.example
-├── .gitignore
-├── package.json
-├── server.js
-└── README.md
+1. Install the packages:
+```bash
+npm install
 ```
 
-## 8. Team Members & Roles
-
-| Member | Position | Responsibilities |
-|---|---|---|
-| Vandet Thea | Team Lead & DevOps Support | Team coordination, API planning, GitHub and deployment support |
-| Sreypin Taing | Back-end & PostgreSQL/API | Database design, SQL, Node.js, Express API |
-| Sreynich San | Front-end UI | User interface and frontend integration |
-
-## 9. Development Workflow
-
-1. Create and configure the backend project.
-2. Design the PostgreSQL database.
-3. Create `schema.sql` and `seed.sql`.
-4. Connect Node.js with PostgreSQL.
-5. Develop REST API endpoints.
-6. Test API using Postman.
-7. Connect the frontend with the backend.
-8. Fix bugs and improve the system.
-9. Deploy the backend to AWS.
-
-## 10. Environment Variables
-
-Create a `.env` file for local development.
-
-Example:
-
-```env
-PORT=5000
-DATABASE_URL=your_postgresql_connection_string
+2. Create the database:
+```bash
+psql -U postgres -c "CREATE DATABASE clinicease;"
 ```
 
-**Important:** Never upload your real `.env` file, database password, or secret keys to GitHub. Only upload `.env.example`.
+3. Copy `.env.example` and name the copy `.env`. Then write your PostgreSQL password and a secret key in it.
+```bash
+copy .env.example .env
+```
+On Mac or Linux, use `cp` instead of `copy`.
 
-## 11. Testing
+4. Add the tables and sample data. Change `yourpassword` to your password.
+```bash
+psql "postgresql://postgres:yourpassword@localhost:5432/clinicease" -f database/schema.sql
+psql "postgresql://postgres:yourpassword@localhost:5432/clinicease" -f database/seed.sql
+```
+Note: `schema.sql` deletes the old data.
 
-We will use Postman to test:
+5. Start the server:
+```bash
+npm run dev
+```
 
-- Authentication APIs
-- Doctor APIs
-- Availability Slot APIs
-- Appointment APIs
-- CRUD operations
-- Appointment conflict prevention
+6. Open http://localhost:3000/api/health. If you see `"status":"ok"`, the server is running.
 
-## 12. Deployment
+## Test Accounts
 
-The backend will be deployed on an AWS server.
+| Role | Email | Password |
+| --- | --- | --- |
+| Patient | patient@clinicease.com | 1234 |
+| Doctor | sarah@clinicease.com | sarah |
+| Admin | admin@clinicease.com | admin |
 
-Deployment plan:
-- Configure the AWS server.
-- Install Node.js and required packages.
-- Connect the PostgreSQL database.
-- Configure environment variables.
-- Set up the backend domain or subdomain.
-- Test the deployed API.
+These are for testing only.
 
-## 13. Project Status
+## Connect the Website
 
-**Current Phase:** Backend setup and API planning.
+The website is in our `group08-clinic-appointments-frontend` repository.
+Start this backend first. Then open the website with Live Server.
+Check that `enabled` is `true` in `js/config.js`.
 
-Planned next steps:
-- Initialize Node.js and Express.
-- Create PostgreSQL database.
-- Build database schema.
-- Develop and test REST APIs.
+## More Information
 
----
+- All API routes: [docs/API.md](docs/API.md)
+- Postman tests: `postman/clinicease.postman_collection.json`
 
-**ClinicEase – Easy Booking, Better Healthcare.**
+**Important:** Do not upload the `.env` file to GitHub.
