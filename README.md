@@ -5,7 +5,7 @@
 This is the backend of ClinicEase, our clinic appointment booking system.
 Patients can book a doctor online, and clinic staff can manage appointments.
 
-**WEP Generation 2027, Web A, Group 08**
+**WEP & SNAC Generation 2027, Web A, Group 08**
 **Instructor:** HUT Sreypov
 
 ## Our Team
@@ -31,7 +31,7 @@ Patients can book a doctor online, and clinic staff can manage appointments.
 - **Admin:** manage doctors, patients, users, schedules and appointments
 
 Two people cannot book the same doctor at the same time.
-Patients must change or cancel at least 2 hours before the visit.
+Patients must change or cancel at least 1 day (24 hours) before the visit.
 
 ## How to Run
 
