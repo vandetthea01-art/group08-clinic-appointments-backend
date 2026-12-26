@@ -32,63 +32,63 @@ The frontend (`frontend/js/api.js`) already calls these routes with `fetch()` wh
 
 ## Auth and profile
 
-| Method | Path | Who | Body | Returns |
-| --- | --- | --- | --- | --- |
-| POST | `/api/auth/login` | anyone | `{ email, password }` | `{ token, user }` · 401 wrong email or password |
-| POST | `/api/auth/register` | anyone | `{ name, email, phone, gender, dob, password, confirmPassword }` | `{ token, user }` (role is always `patient`) · 409 email already used |
-| GET | `/api/me` | any user | — | `user` (the logged-in account; the admin profile page uses it) |
-| PUT | `/api/me` | any user | `{ name, phone, gender, dob, department?, avatar? }` | `user` |
+| Method | Path                 | Who      | Body                                                             | Returns                                                               |
+| ------ | -------------------- | -------- | ---------------------------------------------------------------- | --------------------------------------------------------------------- |
+| POST   | `/api/auth/login`    | anyone   | `{ email, password }`                                            | `{ token, user }` · 401 wrong email or password                       |
+| POST   | `/api/auth/register` | anyone   | `{ name, email, phone, gender, dob, password, confirmPassword }` | `{ token, user }` (role is always `patient`) · 409 email already used |
+| GET    | `/api/me`            | any user | —                                                                | `user` (the logged-in account; the admin profile page uses it)        |
+| PUT    | `/api/me`            | any user | `{ name, phone, gender, dob, department?, avatar? }`             | `user`                                                                |
 
 ## Catalog and availability (any logged-in user)
 
-| Method | Path | Returns |
-| --- | --- | --- |
-| GET | `/api/doctors` | `doctor[]` |
-| GET | `/api/services` | `[{ icon, name, desc }]` |
-| GET | `/api/clinics` | `["ClinicEase — Toul Kork", …]` |
-| GET | `/api/doctors/:id/availability?exclude=<appointmentId>` | next 14 days: `[{ date, working, open }]` (`open` = number of free slots) |
-| GET | `/api/doctors/:id/slots?date=YYYY-MM-DD&exclude=<appointmentId>` | `{ working, slots: [{ time, status }] }` where status is `open`, `booked` or `past` |
-| GET | `/api/doctors/:id/next-available` | `{ date, time }` or `null` |
-| GET | `/api/doctors/:id/schedule` | `schedule` (admin, or the doctor who owns it) |
-| PUT | `/api/doctors/:id/schedule` | body `schedule` → `{ schedule, outside }` where `outside` counts upcoming bookings that fall outside the new hours (admin) |
+| Method | Path                                                             | Returns                                                                                                                    |
+| ------ | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/doctors`                                                   | `doctor[]`                                                                                                                 |
+| GET    | `/api/services`                                                  | `[{ icon, name, desc }]`                                                                                                   |
+| GET    | `/api/clinics`                                                   | `["ClinicEase — Toul Kork", …]`                                                                                            |
+| GET    | `/api/doctors/:id/availability?exclude=<appointmentId>`          | next 14 days: `[{ date, working, open }]` (`open` = number of free slots)                                                  |
+| GET    | `/api/doctors/:id/slots?date=YYYY-MM-DD&exclude=<appointmentId>` | `{ working, slots: [{ time, status }] }` where status is `open`, `booked` or `past`                                        |
+| GET    | `/api/doctors/:id/next-available`                                | `{ date, time }` or `null`                                                                                                 |
+| GET    | `/api/doctors/:id/schedule`                                      | `schedule` (admin, or the doctor who owns it)                                                                              |
+| PUT    | `/api/doctors/:id/schedule`                                      | body `schedule` → `{ schedule, outside }` where `outside` counts upcoming bookings that fall outside the new hours (admin) |
 
 ## Patient appointments
 
-| Method | Path | Body | Returns / rules |
-| --- | --- | --- | --- |
-| GET | `/api/appointments/mine` | — | `appointment[]` for the logged-in patient |
-| POST | `/api/appointments` | `{ doctorId, date, time, patientName, phone, email, clinic, service, reason, notes }` | `appointment` · **409 `"Sorry, this slot was just taken. Please pick another time."`** when the slot is not free (the main double-booking rule: enforce it with a UNIQUE constraint on doctor + date + time for `Upcoming` rows) |
-| PUT | `/api/appointments/:id/cancel` | — | `appointment` · 400 when less than the notice period (default 2 h) before the visit |
-| PUT | `/api/appointments/:id/reschedule` | `{ date, time }` | `appointment` · same 409 and 400 rules |
+| Method | Path                               | Body                                                                                  | Returns / rules                                                                                                                                                                                                                  |
+| ------ | ---------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/appointments/mine`           | —                                                                                     | `appointment[]` for the logged-in patient                                                                                                                                                                                        |
+| POST   | `/api/appointments`                | `{ doctorId, date, time, patientName, phone, email, clinic, service, reason, notes }` | `appointment` · **409 `"Sorry, this slot was just taken. Please pick another time."`** when the slot is not free (the main double-booking rule: enforce it with a UNIQUE constraint on doctor + date + time for `Upcoming` rows) |
+| PUT    | `/api/appointments/:id/cancel`     | —                                                                                     | `appointment` · 400 when less than the notice period (default 2 h) before the visit                                                                                                                                              |
+| PUT    | `/api/appointments/:id/reschedule` | `{ date, time }`                                                                      | `appointment` · same 409 and 400 rules                                                                                                                                                                                           |
 
 Other rules the frontend expects: booking window of 14 days ahead, a patient cannot hold two upcoming visits at the same time, reason is required.
 
 ## Doctor portal (role `doctor`)
 
-| Method | Path | Body | Returns |
-| --- | --- | --- | --- |
-| GET | `/api/doctor/appointments` | — | `appointment[]` for the doctor linked to the account |
-| PUT | `/api/doctor/appointments/:id` | `{ status?, notes? }` | `appointment` · 409 when setting back to `Upcoming` would clash with another booking |
+| Method | Path                           | Body                  | Returns                                                                              |
+| ------ | ------------------------------ | --------------------- | ------------------------------------------------------------------------------------ |
+| GET    | `/api/doctor/appointments`     | —                     | `appointment[]` for the doctor linked to the account                                 |
+| PUT    | `/api/doctor/appointments/:id` | `{ status?, notes? }` | `appointment` · 409 when setting back to `Upcoming` would clash with another booking |
 
 ## Admin (role `admin`)
 
-| Method | Path | Body | Returns |
-| --- | --- | --- | --- |
-| GET | `/api/admin/stats` | — | `{ patients, doctors, appointments, upcoming, today }` |
-| GET | `/api/admin/chart` | — | `{ byDoctor: [{ name, Upcoming, Completed, Cancelled }], week: [{ date, count }] }` |
-| GET | `/api/admin/appointments` | — | `appointment[]` (all) |
-| PUT | `/api/admin/appointments/:id/status` | `{ status }` | `appointment` |
-| POST | `/api/admin/doctors` | `{ name, specialty, service, qualification, years, fee, languages, room, skills, bio, loginEmail?, loginPassword? }` | `doctor` · 400 name/specialty missing, 409 duplicate name or email |
-| PUT | `/api/admin/doctors/:id` | same fields (no login) | `doctor` |
-| DELETE | `/api/admin/doctors/:id` | — | `{ deleted }` · 400 when the doctor still has upcoming appointments |
-| GET | `/api/admin/patients` | — | `user[]` with role `patient` |
-| POST | `/api/admin/patients` | `{ name, email, phone, gender, dob, password }` | `user` · 409 email already used |
-| PUT | `/api/admin/patients/:email` | `{ name, phone, gender, dob }` | `user` |
-| GET | `/api/admin/users` | — | `user[]` (all roles) |
-| POST | `/api/admin/users` | `{ name, email, password, role, doctorId?, phone? }` | `user` |
-| PUT | `/api/admin/users/:email/role` | `{ role, doctorId? }` | `user` · 400 when role is `doctor` without `doctorId`, when an admin changes their own role, or when it would remove the last admin |
-| PUT | `/api/admin/users/:email/password` | `{ password }` | `{ ok: true }` · password at least 6 characters |
-| DELETE | `/api/admin/users/:email` | — | `{ deleted }` · 400 for own account, last admin, or a user with upcoming appointments |
+| Method | Path                                 | Body                                                                                                                 | Returns                                                                                                                             |
+| ------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/admin/stats`                   | —                                                                                                                    | `{ patients, doctors, appointments, upcoming, today }`                                                                              |
+| GET    | `/api/admin/chart`                   | —                                                                                                                    | `{ byDoctor: [{ name, Upcoming, Completed, Cancelled }], week: [{ date, count }] }`                                                 |
+| GET    | `/api/admin/appointments`            | —                                                                                                                    | `appointment[]` (all)                                                                                                               |
+| PUT    | `/api/admin/appointments/:id/status` | `{ status }`                                                                                                         | `appointment`                                                                                                                       |
+| POST   | `/api/admin/doctors`                 | `{ name, specialty, service, qualification, years, fee, languages, room, skills, bio, loginEmail?, loginPassword? }` | `doctor` · 400 name/specialty missing, 409 duplicate name or email                                                                  |
+| PUT    | `/api/admin/doctors/:id`             | same fields (no login)                                                                                               | `doctor`                                                                                                                            |
+| DELETE | `/api/admin/doctors/:id`             | —                                                                                                                    | `{ deleted }` · 400 when the doctor still has upcoming appointments                                                                 |
+| GET    | `/api/admin/patients`                | —                                                                                                                    | `user[]` with role `patient`                                                                                                        |
+| POST   | `/api/admin/patients`                | `{ name, email, phone, gender, dob, password }`                                                                      | `user` · 409 email already used                                                                                                     |
+| PUT    | `/api/admin/patients/:email`         | `{ name, phone, gender, dob }`                                                                                       | `user`                                                                                                                              |
+| GET    | `/api/admin/users`                   | —                                                                                                                    | `user[]` (all roles)                                                                                                                |
+| POST   | `/api/admin/users`                   | `{ name, email, password, role, doctorId?, phone? }`                                                                 | `user`                                                                                                                              |
+| PUT    | `/api/admin/users/:email/role`       | `{ role, doctorId? }`                                                                                                | `user` · 400 when role is `doctor` without `doctorId`, when an admin changes their own role, or when it would remove the last admin |
+| PUT    | `/api/admin/users/:email/password`   | `{ password }`                                                                                                       | `{ ok: true }` · password at least 6 characters                                                                                     |
+| DELETE | `/api/admin/users/:email`            | —                                                                                                                    | `{ deleted }` · 400 for own account, last admin, or a user with upcoming appointments                                               |
 
 ## Server rules (not security done in the browser)
 
@@ -103,3 +103,35 @@ Admin notifications read state, admin settings, admin profile and the demo data 
 (`adminSettings`, `adminNotificationReads`, …). Add routes for them if the team wants them stored on the server.
 
 **Access:** `GET /api/doctors`, `/api/services`, `/api/doctors/:id/next-available` are public. `POST /api/appointments` also accepts an admin, who books for the patient matching `email`.
+
+## Ratings
+
+### GET /api/ratings/summary
+
+Public. Average stars for each doctor who has ratings. Returns `[]` when there are none.
+
+```json
+[{ "name": "Dr. Sarah Johnson", "average": "4.5", "count": 2 }]
+```
+
+### GET /api/ratings/pending
+
+Patient token required. Completed visits that are not rated yet.
+
+```json
+[{ "id": "CE-10001", "doctor": "Dr. Sarah Johnson" }]
+```
+
+### POST /api/ratings
+
+Patient token required. Rate your own completed visit, once.
+
+```json
+{ "appointmentId": "CE-10001", "stars": 5, "comment": "Very helpful" }
+```
+
+- `stars`: whole number from 1 to 5
+- `comment`: optional, cut to 300 characters
+- Success: `{ "ok": true }`
+- 400: stars not 1 to 5, or not your own completed visit
+- 409: this visit is already rated
