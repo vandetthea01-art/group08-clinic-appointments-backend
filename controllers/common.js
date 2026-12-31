@@ -1,0 +1,16 @@
+const db = require("../config/db");
+const { HttpError } = require("../middleware/errorHandler");
+const str = (v) => String(v ?? "").trim();
+const email = (v) => str(v).toLowerCase();
+const bad = (m, s = 400) => { throw new HttpError(s, m); };
+const pad = (n) => String(n).padStart(2, "0");
+const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const plusDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + "T00:00")) && iso(new Date(s + "T00:00")) === s;
+const isTime = (s) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+const dayName = (s) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date(s + "T00:00").getDay()];
+const PHONE = /^[0-9+ ]{8,16}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const dob = (v) => (!str(v) ? null : isDate(str(v)) ? str(v) : bad("Enter a valid date of birth."));
+const findUser = async (mail) => (await db.query("SELECT * FROM users WHERE email = $1", [email(mail)])).rows[0];
+module.exports = { db, HttpError, str, email, bad, plusDays, isDate, isTime, dayName, PHONE, EMAIL, dob, findUser };
