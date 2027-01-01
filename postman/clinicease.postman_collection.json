@@ -25,7 +25,7 @@
     },
     {
       "key": "apptDate",
-      "value": "2026-12-24"
+      "value": "2027-01-15"
     },
     {
       "key": "apptTime",
@@ -1552,7 +1552,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Front Desk\",\n  \"email\": \"desk@clinicease.com\",\n  \"password\": \"desk1234\",\n  \"role\": \"admin\"\n}",
+              "raw": "{\n  \"name\": \"Front Desk\",\n  \"email\": \"desk@clinicease.com\",\n  \"password\": \"desk1234\",\n  \"role\": \"patient\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
