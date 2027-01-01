@@ -4,7 +4,7 @@
 
 The API and database of ClinicEase, our clinic appointment booking system. Patients book a doctor online, and clinic staff manage the appointments.
 
-WEP & SNAC Generation 2027, Web A, Group 08 · Instructor: HUT Sreypov
+Web A, Group 08 · Instructor: HUT Sreypov
 
 - **Live website:** https://clinicease.store
 - **API health check:** https://api.clinicease.store/api/health
