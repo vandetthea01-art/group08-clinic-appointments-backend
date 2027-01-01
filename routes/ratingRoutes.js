@@ -40,4 +40,13 @@ router.post("/", patient, wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// A doctor sees only the ratings of their own visits (no patient names).
+router.get("/mine", auth, requireRole("doctor"), wrap(async (req, res) => {
+  const { rows } = await db.query(
+    `SELECT a.id, a.appt_date AS date, r.stars, r.comment
+     FROM ratings r JOIN appointments a ON a.id = r.appointment_id
+     WHERE a.doctor_id = $1 ORDER BY r.created_at DESC`, [req.user.doctorId]);
+  res.json(rows);
+}));
+
 module.exports = router;
