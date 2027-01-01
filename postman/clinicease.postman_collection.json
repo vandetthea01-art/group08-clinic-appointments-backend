@@ -934,7 +934,7 @@
                 "cancel"
               ]
             },
-            "description": "Expect status Cancelled. Under 2 hours before the visit it must answer 400."
+            "description": "Expect status Cancelled. Under 24 hours before the visit it must answer 400."
           },
           "event": [
             {
